@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jujutsu Clash — Embate Amaldiçoado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Serif+JP:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="wrap">
+  <canvas id="bg" width="960" height="540"></canvas>
+  <canvas id="game" width="960" height="540"></canvas>
+  <div id="ui">
+
+    <!-- TÍTULO -->
+    <section class="screen" id="scr-title">
+      <div class="title-wrap">
+        <div class="title-kanji">呪術廻戦</div>
+        <h1 class="logo"><span class="l1">JUJUTSU</span><span class="l2">CLASH</span></h1>
+        <div class="subtitle"><span>EMBATE AMALDIÇOADO</span></div>
+      </div>
+      <div class="press">PRESSIONE <b>ENTER</b> OU CLIQUE</div>
+      <div class="foot">Jogo de fã sem fins lucrativos • inspirado em Jujutsu Kaisen</div>
+    </section>
+
+    <!-- MENU PRINCIPAL -->
+    <section class="screen" id="scr-menu">
+      <div class="menu-left">
+        <div class="logo small"><span class="l1">JUJUTSU</span><span class="l2">CLASH</span></div>
+        <ul class="list">
+          <li class="item" data-act="cpu"><span class="idx">01</span><span class="lbl">ARCADE</span><small>1 jogador vs CPU</small></li>
+          <li class="item" data-act="versus"><span class="idx">02</span><span class="lbl">VERSUS</span><small>2 jogadores no mesmo teclado</small></li>
+          <li class="item" data-act="training"><span class="idx">03</span><span class="lbl">TREINAMENTO</span><small>pratique combos e técnicas</small></li>
+          <li class="item" data-act="controls"><span class="idx">04</span><span class="lbl">CONTROLES</span><small>teclado e controle</small></li>
+          <li class="item" data-act="options"><span class="idx">05</span><span class="lbl">OPÇÕES</span><small>dificuldade, rounds, som</small></li>
+        </ul>
+      </div>
+      <div class="showcase">
+        <canvas id="showcase" width="520" height="560"></canvas>
+        <div class="showcase-info">
+          <div class="sc-kanji" id="sc-kanji"></div>
+          <div class="sc-name" id="sc-name"></div>
+          <div class="sc-title" id="sc-title"></div>
+        </div>
+      </div>
+      <div class="hint">↑ ↓ navegar &nbsp;•&nbsp; ENTER / J confirmar &nbsp;•&nbsp; ESC voltar</div>
+    </section>
+
+    <!-- SELEÇÃO DE PERSONAGEM -->
+    <section class="screen" id="scr-select">
+      <div class="sel-head"><span id="sel-mode">ARCADE</span> — ESCOLHA SEU FEITICEIRO</div>
+      <div class="sel-side p1">
+        <canvas class="preview" id="prev-p1" width="420" height="440"></canvas>
+        <div class="sel-info">
+          <div class="pl-tag">P1</div>
+          <div class="sel-kanji"></div>
+          <div class="sel-name"></div>
+          <div class="sel-title"></div>
+        </div>
+      </div>
+      <div class="sel-side p2">
+        <canvas class="preview" id="prev-p2" width="420" height="440"></canvas>
+        <div class="sel-info">
+          <div class="pl-tag">P2</div>
+          <div class="sel-kanji"></div>
+          <div class="sel-name"></div>
+          <div class="sel-title"></div>
+        </div>
+      </div>
+      <div class="vs-badge">VS</div>
+      <div class="sel-detail" id="sel-detail"></div>
+      <div class="sel-grid" id="sel-grid"></div>
+      <div class="hint">← → escolher &nbsp;•&nbsp; P1: J / ENTER confirmar, K voltar &nbsp;•&nbsp; P2: Num1 / , confirmar</div>
+    </section>
+
+    <!-- SELEÇÃO DE CENÁRIO -->
+    <section class="screen" id="scr-stage">
+      <div class="sel-head">ESCOLHA O CAMPO DE BATALHA</div>
+      <div class="stage-grid" id="stage-grid"></div>
+      <div class="hint">← → escolher &nbsp;•&nbsp; ENTER confirmar &nbsp;•&nbsp; ESC voltar</div>
+    </section>
+
+    <!-- CONTROLES -->
+    <section class="screen" id="scr-controls">
+      <div class="panel">
+        <h2>CONTROLES</h2>
+        <table class="ctrl">
+          <tr><th>AÇÃO</th><th>JOGADOR 1</th><th>JOGADOR 2</th><th>CONTROLE</th></tr>
+          <tr><td>Mover / Pular / Agachar</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></td><td>D-pad / analógico</td></tr>
+          <tr><td>Ataque Leve (combo x3)</td><td><kbd>J</kbd></td><td><kbd>Num 1</kbd> ou <kbd>,</kbd></td><td>A / ✕</td></tr>
+          <tr><td>Ataque Médio</td><td><kbd>K</kbd></td><td><kbd>Num 2</kbd> ou <kbd>.</kbd></td><td>X / ▢</td></tr>
+          <tr><td>Técnica 1</td><td><kbd>L</kbd></td><td><kbd>Num 3</kbd> ou <kbd>/</kbd></td><td>B / ○</td></tr>
+          <tr><td>Técnica 2 (↓ + Técnica 2 = variação)</td><td><kbd>I</kbd></td><td><kbd>Num 4</kbd> ou <kbd>;</kbd></td><td>Y / △</td></tr>
+          <tr><td>Expansão de Domínio (100% energia)</td><td><kbd>O</kbd></td><td><kbd>Num 5</kbd> ou <kbd>'</kbd></td><td>RB / R1</td></tr>
+          <tr><td>Dash</td><td colspan="3">Toque duas vezes para frente ou para trás</td></tr>
+          <tr><td>Defender</td><td colspan="3">Segure para trás (agachado defende golpes baixos; em pé defende golpes aéreos)</td></tr>
+          <tr><td>Pausa</td><td colspan="3"><kbd>ESC</kbd> ou <kbd>P</kbd> &nbsp;/ Start</td></tr>
+        </table>
+        <div class="tips">
+          <b>Dicas:</b> acerte golpes leves e cancele em médios e técnicas para fazer combos. A energia amaldiçoada enche ao bater e apanhar.
+          Com 100% use a <b>Expansão de Domínio</b> — ela sempre acerta! (As técnicas máximas de Itadori e Toji podem ser defendidas.)
+        </div>
+        <div class="list row"><div class="item btn" data-act="back">VOLTAR</div></div>
+      </div>
+    </section>
+
+    <!-- OPÇÕES -->
+    <section class="screen" id="scr-options">
+      <div class="panel narrow">
+        <h2>OPÇÕES</h2>
+        <ul class="list opts">
+          <li class="item opt" data-opt="difficulty"><span>Dificuldade da CPU</span><b class="val"></b></li>
+          <li class="item opt" data-opt="rounds"><span>Rounds para vencer</span><b class="val"></b></li>
+          <li class="item opt" data-opt="time"><span>Tempo por round</span><b class="val"></b></li>
+          <li class="item opt" data-opt="sfx"><span>Volume dos efeitos</span><b class="val"></b></li>
+          <li class="item opt" data-opt="music"><span>Volume da música</span><b class="val"></b></li>
+          <li class="item btn" data-act="back">VOLTAR</li>
+        </ul>
+        <div class="hint inline">← → alterar valor</div>
+      </div>
+    </section>
+
+    <!-- PAUSA -->
+    <section class="screen overlay" id="scr-pause">
+      <div class="panel pause">
+        <h2>PAUSA</h2>
+        <ul class="list">
+          <li class="item btn" data-act="resume">CONTINUAR</li>
+          <li class="item btn" data-act="moves">LISTA DE GOLPES</li>
+          <li class="item btn" data-act="restart">REINICIAR LUTA</li>
+          <li class="item btn" data-act="charsel">TROCAR PERSONAGENS</li>
+          <li class="item btn" data-act="quit">MENU PRINCIPAL</li>
+        </ul>
+        <div class="movelist" id="movelist"></div>
+      </div>
+    </section>
+
+    <!-- RESULTADO -->
+    <section class="screen" id="scr-result">
+      <canvas id="res-canvas" width="560" height="560"></canvas>
+      <div class="res-info">
+        <div class="res-win">VITÓRIA</div>
+        <div class="res-name" id="res-name"></div>
+        <div class="res-quote" id="res-quote"></div>
+        <ul class="list">
+          <li class="item btn" data-act="rematch">REVANCHE</li>
+          <li class="item btn" data-act="charsel">TROCAR PERSONAGENS</li>
+          <li class="item btn" data-act="quit">MENU PRINCIPAL</li>
+        </ul>
+      </div>
+    </section>
+
+    <div id="fade"></div>
+  </div>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/input.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/render.js"></script>
+<script src="js/characters.js"></script>
+<script src="js/projectiles.js"></script>
+<script src="js/fighter.js"></script>
+<script src="js/supers.js"></script>
+<script src="js/world.js"></script>
+<script src="js/stages.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/game.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
