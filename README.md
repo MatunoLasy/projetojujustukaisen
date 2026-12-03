@@ -17,6 +17,14 @@ python3 -m http.server 8000
 
 e acesse `http://localhost:8000`.
 
+## Jogar sem instalar nada
+
+Baixe o arquivo **`jujutsu-clash.html`** e abra no navegador (Chrome, Edge, Firefox). Ele tem o jogo inteiro — CSS e JS incluídos — então funciona sozinho, sem as pastas.
+
+> O `index.html` precisa das pastas `css/` e `js/` ao lado dele. Se você abrir só o `index.html` (ou baixá-lo sozinho), o jogo aparece sem estilo. Para usar o `index.html`, baixe o repositório inteiro em **Code → Download ZIP**, extraia e abra o `index.html` de dentro da pasta.
+>
+> Depois de mudar o código, gere de novo o arquivo único com `python3 tools/build-standalone.py`.
+
 ## Modos
 
 - **Arcade** — 1 jogador contra a CPU (3 níveis de dificuldade)

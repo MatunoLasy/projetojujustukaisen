@@ -48,11 +48,11 @@ body { display: flex; align-items: center; justify-content: center; font-family:
 
 /* ===== MENU PRINCIPAL ===== */
 .menu-left { position: absolute; left: 3.5em; top: 3em; width: 26em; }
-.menu-left .list { margin-top: 2.2em; }
-.menu-left .item { position: relative; display: flex; align-items: baseline; gap: .7em; padding: .55em 1em .55em 1.2em; margin-bottom: .45em; background: linear-gradient(90deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, 0)); clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%); }
+.menu-left .list { margin-top: 1.2em; }
+.menu-left .item { position: relative; display: flex; align-items: baseline; gap: .7em; padding: .4em 1em .4em 1.2em; margin-bottom: .35em; white-space: nowrap; background: linear-gradient(90deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, 0)); clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%); }
 .menu-left .item::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #7c4dff; transform: scaleY(.3); transition: transform .2s; }
 .menu-left .idx { font-family: 'Bebas Neue'; font-size: 1.1em; color: rgba(255, 255, 255, .35); }
-.menu-left .lbl { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 2em; letter-spacing: .06em; }
+.menu-left .lbl { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 1.85em; letter-spacing: .06em; }
 .menu-left small { font-size: .8em; color: rgba(255, 255, 255, .45); font-weight: 600; }
 .menu-left .item.focus { background: linear-gradient(90deg, rgba(255, 30, 70, .85), rgba(124, 77, 255, .55) 60%, rgba(124, 77, 255, 0)); padding-left: 2em; }
 .menu-left .item.focus::before { transform: scaleY(1); background: #fff; }
