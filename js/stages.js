@@ -191,9 +191,10 @@ const STAGES = [
       }
     },
     init(s) { s.leaves = Array.from({ length: 30 }, () => ({ x: rand(0, W), y: rand(0, H), vx: rand(0.3, 1), vy: rand(0.5, 1.2), ph: rand(0, TAU), c: choice(['#e8603a', '#d2452e', '#f08a40']) })); } },
-  { id: 'shibuya', name: 'SHIBUYA', sub: 'Noite de Halloween', painter: paintShibuya,
+  { id: 'shibuya', noMirror: true, name: 'SHIBUYA', sub: 'Noite de Halloween', painter: paintShibuya,
     anim(ctx, t, s) {
       // brilho dos telões piscando
+      if (!s.scroll) {
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       const fl = 0.15 + Math.sin(t * 0.13) * 0.05 + (Math.random() < 0.03 ? 0.2 : 0);
       ctx.fillStyle = `rgba(255,42,138,${fl})`; ctx.fillRect(60, 120, 200, 140);
@@ -202,6 +203,7 @@ const STAGES = [
       ctx.fillStyle = `rgba(255,42,138,${fl * 0.5})`; ctx.fillRect(110, GROUND, 100, 70);
       ctx.fillStyle = `rgba(26,255,213,${fl * 0.4})`; ctx.fillRect(730, GROUND, 110, 70);
       ctx.restore();
+      }
       // chuva
       ctx.strokeStyle = 'rgba(170,190,255,0.35)'; ctx.lineWidth = 1;
       ctx.beginPath();
@@ -217,7 +219,7 @@ const STAGES = [
     anim(ctx, t, s) {
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       // lanternas acesas
-      for (const x of [80, 880]) {
+      for (const x of (s.scroll ? [] : [80, 880])) {
         const gg = ctx.createRadialGradient(x, GROUND - 105, 2, x, GROUND - 105, 60);
         gg.addColorStop(0, `rgba(255,180,90,${0.6 + Math.sin(t * 0.2 + x) * 0.1})`); gg.addColorStop(1, 'rgba(255,120,40,0)');
         ctx.fillStyle = gg; ctx.fillRect(x - 60, GROUND - 165, 120, 120);
@@ -249,8 +251,29 @@ class Stage {
     this.bg = cachedBg('stage_' + def.id, def.painter);
     def.init(this);
   }
-  draw(ctx, t) {
-    ctx.drawImage(this.bg, 0, 0);
+  draw(ctx, t, scroll = 0) {
+    this.scroll = scroll;
+    if (!scroll) ctx.drawImage(this.bg, 0, 0);
+    else {
+      // rolagem lateral: fundo com paralaxe e chão na velocidade do jogador
+      const sky = GROUND - 40;
+      this.tile(ctx, 0, sky, scroll * 0.35, !this.def.noMirror); // Shibuya não espelha (letreiros com texto)
+      this.tile(ctx, sky, H - sky, scroll);
+    }
     this.def.anim(ctx, t, this);
+  }
+  tile(ctx, y, h, off, mirror = true) {
+    // ladrilhos espelhados para emendar sem costura
+    if (!mirror) {
+      const x0 = ((off % W) + W) % W - W;
+      for (let x = x0; x < W; x += W) ctx.drawImage(this.bg, 0, y, W, h, x, y, W, h);
+      return;
+    }
+    const P = W * 2;
+    const x0 = (((off % P) + P) % P) - P;
+    for (let x = x0, i = 0; x < W; x += W, i++) {
+      if (i % 2 === 0) ctx.drawImage(this.bg, 0, y, W, h, x, y, W, h);
+      else { ctx.save(); ctx.translate(x + W, 0); ctx.scale(-1, 1); ctx.drawImage(this.bg, 0, y, W, h, 0, y, W, h); ctx.restore(); }
+    }
   }
 }

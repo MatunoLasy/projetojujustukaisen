@@ -22,6 +22,16 @@ e acesse `http://localhost:8000`.
 - **Arcade** — 1 jogador contra a CPU (3 níveis de dificuldade)
 - **Versus** — 2 jogadores no mesmo teclado (ou com controles)
 - **Treinamento** — energia infinita e boneco de treino (`F2` alterna entre parado / defendendo)
+- **Modo Ondas** — beat 'em up: hordas de maldições atacam em ondas. Quando você limpa a área, aparece a seta **SIGA ←** e a tela rola para a esquerda até a próxima área. São 4 áreas, e a última tem uma **Maldição de Grau Especial** (chefão). Você recupera um pouco de vida entre as áreas e ganha pontos por maldição exorcizada e por combos.
+
+### Maldições do Modo Ondas
+
+| Maldição | Comportamento |
+|---|---|
+| **Maldição Menor** (grau 4) | rápida e frágil, ataca em bando |
+| **Maldição de Olhos** (grau 3) | cospe projéteis de longe |
+| **Maldição Brutamontes** (grau 2) | lento, aguenta muito e tem armadura: não para de atacar quando apanha |
+| **Maldição de Grau Especial** | chefão: armadura, cuspe triplo e onda de choque no chão |
 
 ## Personagens
 
@@ -46,10 +56,11 @@ Toji tem a *Restrição Celestial*: não usa energia amaldiçoada — suas técn
 | Técnica 1 | `L` | `Num3` ou `/` | B / ○ |
 | Técnica 2 | `I` | `Num4` ou `;` | Y / △ |
 | Expansão de Domínio / Super (100% de energia) | `O` | `Num5` ou `'` | RB / R1 |
+| Dash | `Q` | `Num0` ou `\` | LB / L1 |
 | Pausa | `ESC` / `P` | | Start |
 
 - **Defender:** segure para trás (agachado defende golpes baixos; em pé defende ataques aéreos).
-- **Dash:** toque duas vezes para frente ou para trás.
+- **Dash:** aperte `Q` (segure ← ou → junto para escolher a direção; sozinho, vai para a frente).
 - **Combos:** acerte golpes leves e cancele em médios, técnicas e até no super.
 - A **energia amaldiçoada** enche ao bater e ao apanhar. Com 100%, a Expansão de Domínio sempre acerta!
 
@@ -70,7 +81,9 @@ js/fighter.js       lógica do lutador (estados, combos, física)
 js/world.js         simulação da luta (colisões, dano, hitstop)
 js/stages.js        cenários
 js/ai.js            CPU
+js/enemies.js       maldições do Modo Ondas (e sua IA)
 js/game.js          partida: rounds, tempo e HUD
+js/waves.js         Modo Ondas (beat 'em up: áreas, ondas, rolagem, chefão)
 js/menu.js          fundo animado e prévias de personagens
 js/main.js          navegação entre telas e loop principal
 ```

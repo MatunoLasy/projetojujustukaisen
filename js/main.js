@@ -125,7 +125,7 @@ const App = {
     }
     SFX.play('menuConfirm');
     if (scr === 'scr-menu') {
-      if (act === 'cpu' || act === 'versus' || act === 'training') { this.cfg.mode = act; this.transition(() => this.enterSelect()); }
+      if (act === 'cpu' || act === 'versus' || act === 'training' || act === 'waves') { this.cfg.mode = act; this.transition(() => this.enterSelect()); }
       else if (act === 'controls') this.show('scr-controls');
       else if (act === 'options') this.show('scr-options');
     } else if (scr === 'scr-controls') { if (act === 'back') this.show('scr-menu'); }
@@ -197,8 +197,9 @@ const App = {
   enterSelect() {
     const idx = (id) => Math.max(0, CHARACTERS.findIndex(c => c.id === id));
     this.sel = { cur: [idx(this.cfg.p1), idx(this.cfg.p2)], locked: [false, false], doneT: 0, lastMover: 0 };
-    $('#sel-mode').textContent = { cpu: 'ARCADE', versus: 'VERSUS', training: 'TREINAMENTO' }[this.cfg.mode];
+    $('#sel-mode').textContent = { cpu: 'ARCADE', versus: 'VERSUS', training: 'TREINAMENTO', waves: 'MODO ONDAS' }[this.cfg.mode];
     this.show('scr-select');
+    $('#scr-select').classList.toggle('solo', this.cfg.mode === 'waves');
     this.prev[0].ch = null; this.prev[1].ch = null;
     this.refreshSelect();
     SFX.startMusic('menu');
@@ -219,11 +220,13 @@ const App = {
     if (pv.f) { pv.f.setState('victory'); pv.hold = true; }
     pv.w && pv.w.fx.add({ type: 'ring', x: pv.f.x, y: GROUND - 90, r0: 10, r1: 260, color: CHARACTERS[this.sel.cur[p]].color, w: 10, life: 26, add: true });
     if (this.cfg.mode !== 'versus' && p === 0) this.sel.lastMover = 1;
+    if (this.cfg.mode === 'waves' && p === 0) this.sel.locked[1] = true;
     this.refreshSelect();
   },
   selBack() {
     const s = this.sel;
-    if (s.locked[1]) { s.locked[1] = false; this.prev[1].hold = false; this.prev[1].f.setState('idle'); }
+    if (this.cfg.mode === 'waves' && s.locked[0]) { s.locked[0] = s.locked[1] = false; this.prev[0].hold = false; this.prev[0].f.setState('idle'); }
+    else if (s.locked[1]) { s.locked[1] = false; this.prev[1].hold = false; this.prev[1].f.setState('idle'); }
     else if (s.locked[0]) { s.locked[0] = false; this.prev[0].hold = false; this.prev[0].f.setState('idle'); }
     else { SFX.play('menuBack'); this.show('scr-menu'); return; }
     SFX.play('menuBack');
@@ -231,7 +234,7 @@ const App = {
   },
   refreshSelect() {
     const s = this.sel;
-    this.cards.forEach((c, i) => { c.classList.toggle('c1', s.cur[0] === i); c.classList.toggle('c2', s.cur[1] === i); });
+    this.cards.forEach((c, i) => { c.classList.toggle('c1', s.cur[0] === i); c.classList.toggle('c2', this.cfg.mode !== 'waves' && s.cur[1] === i); });
     for (let p = 0; p < 2; p++) {
       const ch = CHARACTERS[s.cur[p]];
       const side = $('.sel-side.' + (p ? 'p2' : 'p1'));
@@ -321,7 +324,8 @@ const App = {
   // ---------- luta ----------
   startMatch() {
     const cfg = Object.assign({}, this.cfg, { difficulty: this.opts.difficulty, rounds: this.opts.rounds, time: this.opts.time });
-    this.match = new Match(cfg, { onMatchEnd: (r) => this.onMatchEnd(r) });
+    const cbs = { onMatchEnd: (r) => this.onMatchEnd(r) };
+    this.match = cfg.mode === 'waves' ? new WaveMode(cfg, cbs) : new Match(cfg, cbs);
     this.show(null);
     this.moveListSide = 0;
   },
@@ -347,7 +351,7 @@ const App = {
       row(mv.sp2.name, 'TÉCNICA 2' + cost(mv.sp2)) +
       (mv.sp2down ? row(mv.sp2down.name, '↓ + TÉCNICA 2' + cost(mv.sp2down)) : '') +
       row((sup.type === 'domain' ? 'Expansão de Domínio: ' : 'Técnica Máxima: ') + sup.name, 'DOMÍNIO (100%)', 'sup') +
-      row('Dash', '→→ ou ←←') +
+      row('Dash', 'Q (P1) • Num 0 ou \\ (P2) • segure ←/→ para a direção') +
       (ch.noCE ? `<div class="mv" style="opacity:.8"><span>Restrição Celestial: técnicas sem custo (com recarga)</span></div>` : '');
   },
   onMatchEnd(r) {
@@ -355,6 +359,19 @@ const App = {
       this.transition(() => {
         this.show('scr-result');
         const ch = r.winner.ch;
+        $('#scr-result').classList.toggle('wave', !!r.wave);
+        if (r.wave) {
+          const secs = Math.floor(r.time / 60);
+          $('.res-win').textContent = r.won ? 'MISSÃO CUMPRIDA' : 'GAME OVER';
+          $('#res-name').textContent = ch.name;
+          $('#res-name').style.color = ch.color;
+          $('#res-quote').innerHTML = `Maldições exorcizadas: <b>${r.kills}</b><br>Tempo: <b>${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</b> &nbsp;•&nbsp; Pontos: <b>${r.score}</b>`;
+          this.resPrev.ch = null; this.resPrev.setChar(ch, false);
+          if (r.won) { this.resPrev.f.setState('victory'); this.resPrev.hold = true; }
+          this.menuBG.setAccent(r.won ? ch.color : '#ff2a3a');
+          SFX.startMusic('menu');
+          return;
+        }
         const cpuWon = this.cfg.mode === 'cpu' && r.winner.side === 1;
         $('.res-win').textContent = cpuWon ? 'DERROTA' : 'VITÓRIA';
         $('#res-name').textContent = (this.cfg.mode === 'versus' ? `P${r.winner.side + 1} • ` : '') + ch.name;

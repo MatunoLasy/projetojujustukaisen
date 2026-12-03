@@ -153,7 +153,7 @@ function drawFighterBody(ctx, look, pose, x, y, facing, scale, opts = {}) {
   const sil = opts.silhouette; // cor sólida (afterimage)
   const C = (c) => (sil || c);
   const kim = look.outfit === 'kimono';
-  const shirt = look.outfit === 'shirt';
+  const shirt = look.outfit === 'shirt' || look.outfit === 'bare';
 
   const armW = shirt ? 11 : 10, foreW = shirt ? 9.5 : 9;
   const legW = look.wideLegs ? 14.5 : 12, shinW = look.wideLegs ? 13.5 : 10.5;
@@ -231,7 +231,7 @@ function drawShoe(ctx, f, ang, color) {
 function drawTorso(ctx, look, P, C, sil) {
   const a = P.torsoAng;
   const n = [Math.cos(a), Math.sin(a)];
-  const shoulderW = look.outfit === 'shirt' ? 17 : 15, hipW = look.outfit === 'shirt' ? 11 : 12;
+  const shoulderW = look.outfit === 'shirt' || look.outfit === 'bare' ? 17 : 15, hipW = look.outfit === 'shirt' || look.outfit === 'bare' ? 11 : 12;
   const s = P.sh, h = P.hip;
   const q = [
     [s[0] + n[0] * shoulderW, s[1] + n[1] * shoulderW],
@@ -308,6 +308,14 @@ function drawTorso(ctx, look, P, C, sil) {
     const w1 = at(0.04, hipW), w2 = at(0.04, -hipW);
     ctx.strokeStyle = '#151515'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(w1[0], w1[1]); ctx.lineTo(w2[0], w2[1]); ctx.stroke();
+  } else if (look.outfit === 'bare') {
+    // corpo de maldição: costelas e marcas
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1.6;
+    for (let i = 0; i < 4; i++) {
+      const k = 0.45 + i * 0.12; const l1 = at(k, 13), l2 = at(k - 0.05, 0);
+      ctx.beginPath(); ctx.moveTo(l1[0], l1[1]); ctx.quadraticCurveTo(at(k + 0.03, 7)[0], at(k + 0.03, 7)[1], l2[0], l2[1]); ctx.stroke();
+    }
+    if (look.bodyMark) look.bodyMark(ctx, at);
   }
 }
 
@@ -335,6 +343,7 @@ function drawHead(ctx, look, P, C, sil, opts) {
     ctx.fillStyle = 'rgba(80,30,30,0.12)'; ctx.fillRect(-r * 1.2, -r, r * 0.95, r * 2.4);
     ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.beginPath(); ctx.arc(r * 0.45, -r * 0.35, r * 0.4, 0, TAU); ctx.fill();
     ctx.restore();
+    if (look.face) { look.face(ctx, r, opts); drawHair(ctx, look, r, C, sil); ctx.restore(); return; }
     // orelha
     ctx.fillStyle = shade(look.skin, -0.1); ctx.strokeStyle = 'rgba(60,30,30,0.6)'; ctx.lineWidth = 1.1;
     ctx.beginPath(); ctx.ellipse(-r * 0.3, r * 0.12, 2.4, 3.4, 0.2, 0, TAU); ctx.fill(); ctx.stroke();
@@ -383,15 +392,18 @@ function drawHead(ctx, look, P, C, sil, opts) {
       ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.beginPath(); ctx.moveTo(-r * 0.9, -r * 0.3); ctx.lineTo(r * 0.95, -r * 0.27); ctx.stroke();
     }
   }
-  // cabelo
+  drawHair(ctx, look, r, C, sil);
+  ctx.restore();
+}
+
+function drawHair(ctx, look, r, C, sil) {
   if (look.hairUnder) poly(ctx, look.hairUnder, r, C(look.hairUnderColor || '#2a1e22'));
-  poly(ctx, look.hairPoly, r, C(look.hair));
+  if (look.hairPoly && look.hairPoly.length) poly(ctx, look.hairPoly, r, C(look.hair));
   if (!sil && look.hairShine) {
     ctx.save(); ctx.globalAlpha = 0.35;
     poly(ctx, look.hairShine, r, '#ffffff', null);
     ctx.restore();
   }
-  ctx.restore();
 }
 
 // Retrato (busto) para HUD, cartas e cut-ins

@@ -34,8 +34,9 @@ class World {
 
   startSuper(f) {
     if (this.cine || f.ce < 100 || !f.isGrounded()) return false;
-    if (f.opp.state === 'ko') return false;
+    if (!f.opp || f.opp.hidden || f.opp.state === 'ko') return false;
     const def = SUPERS[f.ch.super];
+    if (!def) return false;
     f.ce = 0;
     this.cine = new SuperSequence(this, f, def);
     return true;
@@ -72,6 +73,15 @@ class World {
       SFX.play('block');
       this.hitstopT = Math.max(this.hitstopT, 5);
       return 'block';
+    }
+    if (target.ch.armor && target.state === 'attack' && target.move && target.move.armor && !hd.unblockable) {
+      // superarmadura: leva dano mas não é interrompido
+      this.damage(attacker, target, Math.round(hd.damage * 0.8));
+      target.flashT = 8; target.flashColor = '#ffb0b0';
+      this.fx.hitSpark(hx, hy, hd.spark || attacker.ch.color, 0.8, dir);
+      SFX.play('hit', 0.8);
+      this.hitstopT = Math.max(this.hitstopT, 4);
+      return 'hit';
     }
     const final = hd.multi ? (attacker.moveHits >= hd.multi) : fromProj ? (fromProj.hitCount >= (hd.hits || 1)) : true;
     let dmg = Math.round(hd.damage * this.comboScale(target));
@@ -144,6 +154,10 @@ class World {
   // usado por golpes atrasados, domínios e supers
   applyRawHit(attacker, target, o) {
     if (target.state === 'ko') return;
+    const c = this.cine;
+    if (!o._mirror && c && c.isDomain() && target === c.o && c.extras.length) {
+      for (const x of c.extras) if (x.state !== 'ko') this.applyRawHit(attacker, x, Object.assign({}, o, { _mirror: true, silent: true, x: undefined, y: undefined, power: (o.power || 1) * 0.7 }));
+    }
     const hx = target.x, hy = target.y - 90 * target.ls;
     this.damage(attacker, target, o.damage);
     target.flashT = 8; target.flashColor = o.flashColor || '#ffffff';
@@ -181,23 +195,25 @@ class World {
       return;
     }
 
-    const [a, b] = this.fighters;
-    a.update(this); b.update(this);
-    this.pushApart(a, b);
+    for (const f of this.fighters) f.update(this);
+    for (let i = 0; i < this.fighters.length; i++)
+      for (let j = i + 1; j < this.fighters.length; j++) this.pushApart(this.fighters[i], this.fighters[j]);
 
     // projéteis
     for (const p of this.projectiles) p.update(this);
     this.projectileClash();
     for (const p of this.projectiles) {
       if (p.dead) continue;
-      const t = p.owner.opp;
-      if (!t) continue;
-      const hb = t.hurtbox();
-      if (!hb) continue;
       if (p.hitCount >= (p.def.hits || 1)) continue;
       if (p.t - p.lastHit < (p.def.interval || 1)) continue;
       const pb = p.box();
-      if (boxOverlap(pb, hb)) {
+      let t = null, hb = null;
+      for (const c of this.fighters) {
+        if (c.team === p.owner.team) continue;
+        const cb = c.hurtbox();
+        if (cb && boxOverlap(pb, cb)) { t = c; hb = cb; break; }
+      }
+      if (t) {
         p.hitCount++; p.lastHit = p.t;
         const hx = clamp(p.x, hb.x, hb.x + hb.w), hy = clamp(p.y, hb.y, hb.y + hb.h);
         const r = this.hit(p.owner, t, p.def, hx, hy, p);
@@ -216,14 +232,20 @@ class World {
       if (!hb) continue;
       const m = f.move;
       const multi = m.multi || 1;
-      if (f.moveHits >= multi) continue;
-      if (f.moveHits > 0 && f.moveFrame - f.lastHitFrame < (m.interval || 99)) continue;
-      const t = f.opp; const tb = t.hurtbox();
-      if (!tb || !boxOverlap(hb, tb)) continue;
-      results.push([f, t, m, hb, tb]);
+      if (!f.hitLog) f.hitLog = new Map();
+      for (const t of this.fighters) {
+        if (t === f || t.team === f.team) continue;
+        const e = f.hitLog.get(t) || { n: 0, last: -99 };
+        if (e.n >= multi) continue;
+        if (e.n > 0 && f.moveFrame - e.last < (m.interval || 99)) continue;
+        const tb = t.hurtbox();
+        if (!tb || !boxOverlap(hb, tb)) continue;
+        results.push([f, t, m, hb, tb, e]);
+      }
     }
-    for (const [f, t, m, hb, tb] of results) {
-      f.moveHits++; f.lastHitFrame = f.moveFrame;
+    for (const [f, t, m, hb, tb, e] of results) {
+      e.n++; e.last = f.moveFrame; f.hitLog.set(t, e);
+      f.moveHits = e.n; f.lastHitFrame = f.moveFrame;
       const hx = (Math.max(hb.x, tb.x) + Math.min(hb.x + hb.w, tb.x + tb.w)) / 2;
       const hy = (Math.max(hb.y, tb.y) + Math.min(hb.y + hb.h, tb.y + tb.h)) / 2;
       const r = this.hit(f, t, m, hx, hy, null);
@@ -250,10 +272,11 @@ class World {
       const push = (minD - Math.abs(dx)) / 2;
       const s = dx === 0 ? (a.facing > 0 ? 1 : -1) : Math.sign(dx);
       a.x -= s * push; b.x += s * push;
-      if (a.x < STAGE_L) { b.x += STAGE_L - a.x; a.x = STAGE_L; }
-      if (b.x < STAGE_L) { a.x += STAGE_L - b.x; b.x = STAGE_L; }
-      if (a.x > STAGE_R) { b.x -= a.x - STAGE_R; a.x = STAGE_R; }
-      if (b.x > STAGE_R) { a.x -= b.x - STAGE_R; b.x = STAGE_R; }
+      const L = (f) => f.bounds ? f.bounds[0] : STAGE_L, R = (f) => f.bounds ? f.bounds[1] : STAGE_R;
+      if (a.x < L(a)) { b.x += L(a) - a.x; a.x = L(a); }
+      if (b.x < L(b)) { a.x += L(b) - b.x; b.x = L(b); }
+      if (a.x > R(a)) { b.x -= a.x - R(a); a.x = R(a); }
+      if (b.x > R(b)) { a.x -= b.x - R(b); b.x = R(b); }
     }
   }
 
@@ -280,9 +303,9 @@ class World {
 
     const cine = this.cine;
     if (cine && cine.coversStage()) {
-      if (cine.revealK() < 1 && this.stage) this.stage.draw(ctx, this.frame);
+      if (cine.revealK() < 1 && this.stage) this.stage.draw(ctx, this.frame, this.scroll || 0);
       cine.drawBg(ctx);
-    } else if (this.stage) this.stage.draw(ctx, this.frame);
+    } else if (this.stage) this.stage.draw(ctx, this.frame, this.scroll || 0);
     if (cine && !cine.coversStage()) cine.drawBg(ctx);
 
     this.fx.draw(ctx, 'back');

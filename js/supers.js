@@ -19,6 +19,8 @@ class SuperSequence {
   constructor(w, f, def) {
     this.w = w; this.f = f; this.o = f.opp; this.def = def;
     this.t = 0; this.phase = 'activate'; this.mt = 0; this.ot = 0; this.done = false; this.data = {};
+    // outros inimigos (modo ondas): o domínio pega todo mundo
+    this.extras = def.type === 'domain' ? w.fighters.filter(x => x !== f && x !== this.o && x.team !== f.team && x.state !== 'ko' && !x.hidden && x.x > -40 && x.x < W + 40) : [];
     f.setState('super'); f.move = null; f.trail = []; f.vx = 0;
     f.superPose = SUPER_POSES[def.signPose] || SUPER_POSES.power;
     f.superGlow = def.color;
@@ -56,8 +58,10 @@ class SuperSequence {
         this.phase = 'main'; this.mt = 0;
         w.shake(16); w.flashScreen('#ffffff', 0.8);
         if (this.isDomain()) {
-          o.setState('domainStun'); o.move = null; o.trail = []; o.vx = 0; o.vy = 0;
-          if (o.airborne) { o.y = GROUND; o.airborne = false; }
+          for (const x of [o, ...this.extras]) {
+            x.setState('domainStun'); x.move = null; x.trail = []; x.vx = 0; x.vy = 0;
+            if (x.airborne) { x.y = GROUND; x.airborne = false; }
+          }
           SFX.startMusic('domain');
           w.fx.add({ type: 'ring', x: f.x, y: f.y - 90, r0: 20, r1: 900, color: this.def.color, w: 30, life: 34, add: true });
         }
@@ -67,11 +71,13 @@ class SuperSequence {
       this.mt++;
       if (this.isDomain() || this.data.locked) { if (o.state !== 'ko' && o.state !== 'hitstun') o.updatePose(w); }
       if (o.state === 'hitstun' || o.state === 'ko' || o.state === 'blockstun') o.update(w);
+      for (const x of this.extras) { if (x.state === 'hitstun' || x.state === 'ko') x.update(w); else x.updatePose(w); }
       if (this.def.update) this.def.update(this, this.mt);
       if (this.mt >= this.def.duration || this.ending || (o.state === 'ko' && !o.airborne && this.mt > 20)) { this.phase = 'outro'; this.ot = 0; }
     } else if (this.phase === 'outro') {
       this.ot++;
       if (o.state !== 'domainStun') o.update(w); else o.updatePose(w);
+      for (const x of this.extras) { if (x.state !== 'domainStun') x.update(w); else x.updatePose(w); }
       if (this.ot >= T_OUT) this.finish();
     }
   }
@@ -83,7 +89,7 @@ class SuperSequence {
     f.y = GROUND; f.vy = 0; f.airborne = false;
     f.x = clamp(f.x, STAGE_L, STAGE_R);
     if (f.state === 'super') f.setState('idle');
-    if (o.state === 'domainStun') { o.setState('knockdown'); }
+    for (const x of [o, ...this.extras]) if (x.state === 'domainStun') x.setState('knockdown');
     if (this.isDomain() && o.state !== 'ko') SFX.startMusic('fight');
     if (this.isDomain()) w.flashScreen('#ffffff', 0.5);
     if (this.def.end) this.def.end(this);

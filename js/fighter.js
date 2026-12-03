@@ -4,7 +4,7 @@ const GRAVITY = 0.85;
 
 class Fighter {
   constructor(ch, side, input) {
-    this.ch = ch; this.side = side; this.input = input;
+    this.ch = ch; this.side = side; this.input = input; this.team = side;
     this.opp = null;
     this.reset(side === 0 ? 260 : 700, side === 0 ? 1 : -1);
   }
@@ -68,13 +68,11 @@ class Fighter {
   bufferInputs(w) {
     const p = this.input.pressed;
     for (const b of ['light', 'medium', 'sp1', 'sp2', 'super', 'up']) if (p[b]) this.buf[b] = w.frame;
-    // detecção de dash (toque duplo)
-    for (const d of ['left', 'right']) {
-      if (p[d]) {
-        const dir = d === 'left' ? -1 : 1;
-        if (this.lastDir.dir === dir && w.frame - this.lastDir.frame < 14) this.buf.dash = { dir, frame: w.frame };
-        this.lastDir = { dir, frame: w.frame };
-      }
+    // dash (tecla Q): para o lado que estiver segurando, ou para frente
+    if (p.dash) {
+      const h = this.input.held;
+      const dir = h.left && !h.right ? -1 : h.right && !h.left ? 1 : this.facing;
+      this.buf.dash = { dir, frame: w.frame };
     }
   }
   buffered(b, w, win = 8) { return this.buf[b] !== undefined && w.frame - this.buf[b] <= win; }
@@ -111,7 +109,7 @@ class Fighter {
     }
     if (this.ch.noCE) { if (m.cooldown) this.cooldowns[id] = m.cooldown; }
     else if (m.cost) this.ce -= m.cost;
-    this.move = m; this.moveFrame = 0; this.moveHits = 0; this.lastHitFrame = -99; this.moveHit = false;
+    this.move = m; this.moveFrame = 0; this.moveHits = 0; this.lastHitFrame = -99; this.moveHit = false; this.hitLog = new Map();
     this.activated = false;
     this.trail = [];
     this.setState('attack');
@@ -174,7 +172,7 @@ class Fighter {
         if (!w.inputEnabled) { this.state = 'idle'; this.vx = 0; break; }
         if (this.tryAttacks(w)) break;
         // dash
-        if (this.buf.dash && w.frame - this.buf.dash.frame < 3) {
+        if (this.buf.dash && w.frame - this.buf.dash.frame < 6) {
           const d = this.buf.dash.dir; this.buf.dash = null;
           this.setState('dash'); this.dashDir = d; this.vx = d * (d === this.facing ? 12 : -9) * (d === this.facing ? 1 : -1);
           this.vx = d * (d === this.facing ? 12 : 9);
@@ -268,7 +266,7 @@ class Fighter {
       }
       this.x += this.vx;
     }
-    this.x = clamp(this.x, STAGE_L, STAGE_R);
+    this.x = clamp(this.x, this.bounds ? this.bounds[0] : STAGE_L, this.bounds ? this.bounds[1] : STAGE_R);
 
     this.crouching = this.state === 'crouch' || (this.crouching && (this.state === 'blockstun' || this.state === 'hitstun'));
     if (this.state !== 'blockstun' && this.state !== 'hitstun' && this.state !== 'crouch') this.crouching = false;
@@ -422,6 +420,7 @@ class Fighter {
 
     const flick = this.invuln > 0 && this.state === 'getup' && w.frame % 4 < 2;
     if (flick) opts.alpha = 0.6;
+    if (this.fade !== undefined) opts.alpha = clamp(this.fade, 0, 1);
     drawFighterBody(ctx, this.ch.look, this.pose, this.x, this.y, this.facing, DRAW_SCALE, opts);
     if (this.flashT > 0) {
       opts.silhouette = this.flashColor || '#ffffff'; opts.alpha = this.flashT / 8 * 0.8;
