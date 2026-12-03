@@ -101,11 +101,16 @@ function spikyHair(seed, n, a0, a1, rin, rmin, rmax, front, sweep = 0) {
   return pts.concat(front);
 }
 
-function weaponDraw(ctx, kind, h, ang, t) {
+// armas extras registradas por outros arquivos (personagens novos)
+const WEAPON_EXTRA = {};
+
+function weaponDraw(ctx, kind, h, ang, t, scale = 1) {
   // ang: ângulo do antebraço (0 = para baixo)
   ctx.save();
   ctx.translate(h[0], h[1]);
   ctx.rotate(-ang + Math.PI / 2);
+  if (scale !== 1) ctx.scale(scale, scale);
+  if (WEAPON_EXTRA[kind]) { WEAPON_EXTRA[kind](ctx, t); ctx.restore(); return; }
   if (kind === 'spear') {
     // Lança Invertida do Céu (adaga de dois gumes)
     ctx.fillStyle = '#2a2530'; ctx.fillRect(-4, -2.5, 12, 5);
@@ -210,7 +215,7 @@ function drawFighterBody(ctx, look, pose, x, y, facing, scale, opts = {}) {
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(P.fh[0], P.fh[1], 22, 0, TAU); ctx.fill();
     ctx.restore();
   }
-  if (opts.weapon) weaponDraw(ctx, opts.weapon, P.fh, P.faAng, t);
+  if (opts.weapon) weaponDraw(ctx, opts.weapon, P.fh, P.faAng, t, opts.weaponScale || 1);
 
   if (opts.flash) { // brilho branco ao ser atingido
     ctx.globalCompositeOperation = 'source-atop';
@@ -308,6 +313,19 @@ function drawTorso(ctx, look, P, C, sil) {
     const w1 = at(0.04, hipW), w2 = at(0.04, -hipW);
     ctx.strokeStyle = '#151515'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(w1[0], w1[1]); ctx.lineTo(w2[0], w2[1]); ctx.stroke();
+  } else if (look.outfit === 'suit') {
+    // terno: camisa branca em V, gravata e lapelas
+    const p1 = at(0.98, 12), p2 = at(0.5, 7), p3 = at(0.98, 1);
+    ctx.fillStyle = '#f2f0ea';
+    ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]); ctx.closePath(); ctx.fill();
+    const t1 = at(0.95, 7), t2 = at(0.56, 7);
+    ctx.strokeStyle = look.tie || '#7a1a22'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(t1[0], t1[1]); ctx.lineTo(t2[0], t2[1]); ctx.stroke();
+    ctx.strokeStyle = shade(look.top, -0.45); ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]); ctx.stroke();
+    const b = at(0.35, 9); circle(ctx, b, 1.8, shade(look.top, -0.5), null);
+    const b2 = at(0.22, 9); circle(ctx, b2, 1.8, shade(look.top, -0.5), null);
+    if (look.badge) { const bp = at(0.78, 3); circle(ctx, bp, 2.4, look.badge, OUTLINE, 0.8); }
   } else if (look.outfit === 'bare') {
     // corpo de maldição: costelas e marcas
     ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1.6;

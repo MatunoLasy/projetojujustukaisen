@@ -30,6 +30,7 @@ class Fighter {
     this.eyesOpen = false; this.superPose = null; this.hidden = false;
     this.usedAirMove = false; this.knockLaunch = false;
     this.auraT = 0;
+    this.adapt = {}; this.sealT = 0; this.wheelAng = 0; this.wheelSpin = 0;
   }
 
   setState(s) { this.state = s; this.stateTime = 0; }
@@ -103,6 +104,10 @@ class Fighter {
   startMove(id, w) {
     const m = this.ch.moves[id];
     if (!m) return false;
+    if (this.sealT > 0 && /^sp/.test(id)) {
+      w.fx.add({ type: 'text', x: this.x, y: this.y - 190, text: 'TÉCNICA CONFISCADA', size: 16, color: '#ffd23a', life: 40, vy: -0.5 });
+      return false;
+    }
     if (!this.canAfford(m)) {
       if (m.cost && this.side !== undefined) w.fx.add({ type: 'text', x: this.x, y: this.y - 190, text: 'ENERGIA INSUFICIENTE', size: 16, color: '#9fb4ff', life: 40, vy: -0.5 });
       return false;
@@ -149,6 +154,8 @@ class Fighter {
     if (this.invuln > 0) this.invuln--;
     for (const k in this.cooldowns) if (this.cooldowns[k] > 0) this.cooldowns[k]--;
     if (this.comboShowT > 0) this.comboShowT--;
+    if (this.sealT > 0) this.sealT--;
+    if (this.ch.wheel) { this.wheelAng += this.wheelSpin > 0 ? 0.22 : 0.004; if (this.wheelSpin > 0) this.wheelSpin--; }
     if (!this.ch.noCE && w.ceRegen) this.ce = Math.min(100, this.ce + 0.035);
     this.ghostHp = this.ghostHp > this.hp ? Math.max(this.hp, this.ghostHp - (this.state === 'hitstun' ? 0 : 6)) : this.hp;
 
@@ -396,9 +403,15 @@ class Fighter {
     }
 
     const m = this.state === 'attack' ? this.move : null;
-    const opts = { t: w.frame, eyesOpen: this.eyesOpen };
+    const opts = { t: w.frame, eyesOpen: this.eyesOpen, wheel: this.wheelAng };
+    if (this.ch.weapon) opts.weapon = this.ch.weapon;
     if (m) {
-      if (m.weapon && !(m.id === 'sp1' && this.moveFrame >= m.startup)) opts.weapon = m.weapon;
+      if (m.weapon) opts.weapon = (m.throwWeapon && this.moveFrame >= m.startup) ? null : m.weapon;
+      if (m.weaponScale) {
+        const fr = this.moveFrame, end = m.startup + m.active + m.recovery;
+        const k = fr < m.startup ? fr / m.startup : fr > end - 8 ? Math.max(0, (end - fr) / 8) : 1;
+        opts.weaponScale = lerp(1, m.weaponScale, easeOut(clamp(k, 0, 1)));
+      }
       if (m.handGlow && this.moveFrame < m.startup + m.active + 4) opts.handGlow = m.handGlow;
     }
     if (this.weaponOverride) opts.weapon = this.weaponOverride;
@@ -427,5 +440,18 @@ class Fighter {
       drawFighterBody(ctx, this.ch.look, this.pose, this.x, this.y, this.facing, DRAW_SCALE, opts);
     }
     if (m && m.drawFx) m.drawFx(ctx, this, this.moveFrame);
+    if (this.sealT > 0 && this.state !== 'ko') {
+      // técnica confiscada (Higuruma): correntes douradas
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, this.sealT / 30);
+      ctx.font = "700 13px 'Rajdhani', sans-serif"; ctx.textAlign = 'center';
+      ctx.lineWidth = 3; ctx.strokeStyle = '#000';
+      const ty = this.y - 175 * this.ls - 30;
+      ctx.strokeText('CONFISCADO ' + Math.ceil(this.sealT / 60) + 's', this.x, ty);
+      ctx.fillStyle = '#ffd23a'; ctx.fillText('CONFISCADO ' + Math.ceil(this.sealT / 60) + 's', this.x, ty);
+      ctx.strokeStyle = 'rgba(255,210,58,0.7)'; ctx.lineWidth = 1.5;
+      for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.ellipse(this.x - 25 + i * 10, this.y - 95 * this.ls, 4, 2.5, 0.5, 0, TAU); ctx.stroke(); }
+      ctx.restore();
+    }
   }
 }

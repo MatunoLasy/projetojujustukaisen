@@ -105,13 +105,16 @@ class AIInput {
     }
   }
   queue(btn, delay) { this.press.push({ btn, at: this.t + delay }); }
-  hasRanged(me) { return ['gojo', 'sukuna', 'megumi', 'toji'].includes(me.ch.id); }
+  hasRanged(me) { return ['gojo', 'sukuna', 'megumi', 'toji', 'mahito', 'mahoraga', 'yuta'].includes(me.ch.id); }
   rangedBtn(me) {
     switch (me.ch.id) {
       case 'gojo': return Math.random() < 0.5 ? 'sp1' : 'sp2';
       case 'sukuna': return 'sp1';
       case 'megumi': return Math.random() < 0.6 ? 'sp1' : 'sp2';
       case 'toji': return 'sp1';
+      case 'mahito': return 'sp2';
+      case 'mahoraga': return 'sp2';
+      case 'yuta': return 'sp1';
     }
     return 'sp1';
   }

@@ -33,7 +33,7 @@ class World {
   }
 
   startSuper(f) {
-    if (this.cine || f.ce < 100 || !f.isGrounded()) return false;
+    if (this.cine || f.ce < 100 || !f.isGrounded() || f.sealT > 0) return false;
     if (!f.opp || f.opp.hidden || f.opp.state === 'ko') return false;
     const def = SUPERS[f.ch.super];
     if (!def) return false;
@@ -76,7 +76,7 @@ class World {
     }
     if (target.ch.armor && target.state === 'attack' && target.move && target.move.armor && !hd.unblockable) {
       // superarmadura: leva dano mas não é interrompido
-      this.damage(attacker, target, Math.round(hd.damage * 0.8));
+      this.damage(attacker, target, Math.round(hd.damage * 0.8 * this.adaptK(target, fromProj ? 'p:' + fromProj.type : 'm:' + attacker.ch.id + ':' + hd.id)));
       target.flashT = 8; target.flashColor = '#ffb0b0';
       this.fx.hitSpark(hx, hy, hd.spark || attacker.ch.color, 0.8, dir);
       SFX.play('hit', 0.8);
@@ -84,7 +84,7 @@ class World {
       return 'hit';
     }
     const final = hd.multi ? (attacker.moveHits >= hd.multi) : fromProj ? (fromProj.hitCount >= (hd.hits || 1)) : true;
-    let dmg = Math.round(hd.damage * this.comboScale(target));
+    let dmg = Math.round(hd.damage * this.comboScale(target) * this.adaptK(target, fromProj ? 'p:' + fromProj.type : 'm:' + attacker.ch.id + ':' + hd.id));
     this.damage(attacker, target, dmg);
     const inCombo = target.state === 'hitstun' || target.state === 'domainStun';
     target.comboTaken++;
@@ -137,6 +137,21 @@ class World {
     }
   }
 
+  // Mahoraga: a roda gira e ele se adapta a golpes repetidos (menos dano)
+  adaptK(t, key, cap = 4) {
+    if (!t.ch.adapt) return 1;
+    const n = (t.adapt[key] || 0) + 1;
+    t.adapt[key] = n;
+    const lvl = Math.min(cap, Math.floor(n / 3)), prev = Math.min(cap, Math.floor((n - 1) / 3));
+    if (lvl > prev) {
+      t.wheelSpin = 45;
+      SFX.play('gong');
+      this.fx.add({ type: 'text', x: t.x, y: t.y - 230 * t.ls, text: 'ADAPTAÇÃO ' + (lvl * 15) + '%', size: 22, color: '#ffe9a0', life: 55, vy: -0.6 });
+      this.fx.add({ type: 'ring', x: t.x, y: t.y - 200 * t.ls, r0: 10, r1: 70, color: '#ffe9a0', w: 5, life: 22, add: true });
+    }
+    return 1 - lvl * 0.15;
+  }
+
   damage(attacker, target, dmg) {
     target.hp -= dmg;
     if (this.training && target.side === 1) { if (target.hp < 1) target.hp = 1; }
@@ -159,7 +174,7 @@ class World {
       for (const x of c.extras) if (x.state !== 'ko') this.applyRawHit(attacker, x, Object.assign({}, o, { _mirror: true, silent: true, x: undefined, y: undefined, power: (o.power || 1) * 0.7 }));
     }
     const hx = target.x, hy = target.y - 90 * target.ls;
-    this.damage(attacker, target, o.damage);
+    this.damage(attacker, target, Math.round(o.damage * this.adaptK(target, 'r:' + attacker.ch.id, 2)));
     target.flashT = 8; target.flashColor = o.flashColor || '#ffffff';
     if (o.keepState) {
       if (target.state !== 'ko') target.comboTaken++;

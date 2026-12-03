@@ -179,7 +179,9 @@ const App = {
     this.cards = CHARACTERS.map((ch, i) => {
       const d = document.createElement('div');
       d.className = 'card';
-      d.innerHTML = `<canvas width="132" height="160"></canvas><div class="cname">${ch.short}</div><div class="tag t1">P1</div><div class="tag t2">P2</div>`;
+      d.innerHTML = `<canvas width="120" height="156"></canvas><div class="cname">${ch.short}</div><div class="tag t1">P1</div><div class="tag t2">P2</div>` +
+        (ch.premium ? `<div class="prem">★ PREMIUM</div><div class="price">${ch.premium.price}</div>` : '');
+      if (ch.premium) d.classList.add('premium');
       d.addEventListener('mouseenter', () => { if (this.screen === 'scr-select') this.selMove(this.selActive(), i - this.sel.cur[this.selActive()], true); });
       d.addEventListener('click', () => { if (this.screen === 'scr-select') { this.selMove(this.selActive(), i - this.sel.cur[this.selActive()], true); this.selConfirm(this.selActive()); } });
       grid.appendChild(d);
@@ -253,6 +255,7 @@ const App = {
     const mv = ch.moves;
     $('#sel-detail').style.setProperty('--c', ch.color);
     $('#sel-detail').innerHTML = `
+      ${ch.premium ? `<div class="prem-note">★ PERSONAGEM PREMIUM — ${ch.premium.price}<br><span>A loja ainda não está disponível: liberado para teste.</span></div>` : ''}
       <div class="desc">${ch.desc}</div>
       <div class="stats">${Object.entries(ch.stats).map(([k, v]) => `<span>${k.toUpperCase()}</span><div class="bar"><i style="width:${v * 20}%"></i></div>`).join('')}</div>
       <div class="techs">

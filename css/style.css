@@ -94,10 +94,10 @@ body { display: flex; align-items: center; justify-content: center; font-family:
 .sel-detail .bar i { display: block; height: 100%; background: var(--c); box-shadow: 0 0 .5em var(--c); transition: width .3s; }
 .sel-detail .techs { margin-top: .6em; font-size: .78em; text-align: left; line-height: 1.45; }
 .sel-detail .techs b { color: var(--c); }
-.sel-grid { position: absolute; bottom: 2.6em; left: 50%; transform: translateX(-50%); display: flex; gap: .6em; }
-.card { position: relative; width: 6.6em; height: 8em; cursor: pointer; clip-path: polygon(12% 0, 100% 0, 88% 100%, 0 100%); transition: transform .2s; background: #000; }
+.sel-grid { position: absolute; bottom: 2.6em; left: 50%; transform: translateX(-50%); display: flex; gap: .4em; }
+.card { position: relative; width: 5.3em; height: 6.9em; cursor: pointer; clip-path: polygon(12% 0, 100% 0, 88% 100%, 0 100%); transition: transform .2s; background: #000; }
 .card canvas { width: 100%; height: 100%; display: block; filter: saturate(.7) brightness(.8); transition: filter .2s; }
-.card .cname { position: absolute; bottom: .2em; left: 0; right: 0; text-align: center; font-family: 'Bebas Neue'; font-size: 1.1em; letter-spacing: .05em; text-shadow: 0 0 .3em #000, 0 0 .3em #000; }
+.card .cname { position: absolute; bottom: .2em; left: 0; right: 0; text-align: center; font-family: 'Bebas Neue'; font-size: .95em; letter-spacing: .03em; z-index: 2; text-shadow: 0 0 .3em #000, 0 0 .3em #000; }
 .card.c1, .card.c2 { transform: translateY(-.5em) scale(1.08); }
 .card.c1 canvas, .card.c2 canvas { filter: none; }
 .card.c1::after, .card.c2::after { content: ''; position: absolute; inset: 0; border: 3px solid; clip-path: inherit; pointer-events: none; }
@@ -160,3 +160,12 @@ kbd { display: inline-block; min-width: 1.7em; text-align: center; padding: .05e
 #scr-result.wave .res-win { font-size: 4.2em; }
 #scr-result.wave #res-quote { font-style: normal; }
 #scr-result.wave #res-quote b { color: #ffd23a; }
+
+/* ===== Personagem premium (Mahoraga) ===== */
+.card.premium { background: linear-gradient(180deg, #ffe9a0, #a8801a); }
+.card.premium::before { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.45) 50%, transparent 65%); background-size: 250% 100%; animation: premShine 2.6s linear infinite; pointer-events: none; z-index: 1; }
+@keyframes premShine { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+.card .prem { position: absolute; top: 1.5em; left: 0; right: 0; text-align: center; font-family: 'Bebas Neue'; font-size: .72em; letter-spacing: .06em; color: #2a1a00; background: linear-gradient(90deg, #ffd23a, #fff3c0, #ffd23a); z-index: 2; }
+.card .price { position: absolute; bottom: 1.75em; left: 0; right: 0; text-align: center; font-family: 'Rajdhani'; font-weight: 700; font-size: .68em; color: #ffe9a0; text-shadow: 0 0 .3em #000, 0 0 .3em #000; z-index: 2; }
+.prem-note { font-family: 'Bebas Neue'; font-size: 1.15em; letter-spacing: .05em; color: #ffd23a; margin-bottom: .4em; text-shadow: 0 0 .5em rgba(255, 210, 58, .5); }
+.prem-note span { font-family: 'Rajdhani'; font-size: .7em; letter-spacing: 0; color: rgba(255, 255, 255, .7); font-weight: 600; }

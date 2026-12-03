@@ -50,9 +50,15 @@ Baixe o arquivo **`jujutsu-clash.html`** e abra no navegador (Chrome, Edge, Fire
 | **Yuji Itadori** | Punho Divergente (impacto atrasado) | Kokusen / Black Flash | — | **Kokusen Ininterrupto** |
 | **Megumi Fushiguro** | Cães Divinos | Nue | — | Expansão de Domínio: **Jardim das Sombras Quiméricas** |
 | **Toji Fushiguro** | Lança Invertida do Céu | Nuvem Brincalhona | — | **Assassino de Feiticeiros** |
+| **Yuta Okkotsu** | Corte Amaldiçoado | Rika! (garra gigante) | Fala Amaldiçoada: "Não se mexa!" (não dá pra defender) | Expansão de Domínio: **Amor Mútuo Autêntico** |
+| **Mahito** | Transfiguração: Lâmina | Humano Transfigurado | Polimorfismo da Alma (espinhos do chão) | Expansão de Domínio: **Autoencarnação da Perfeição** |
+| **Hiromi Higuruma** | Martelada | Martelo Gigante | Sentença: Confisco (bloqueia as técnicas do inimigo por 4 s) | Expansão de Domínio: **Julgamento Mortal** (confisca as técnicas por 10 s) |
+| **Mahoraga** ★ | Espada do Extermínio | Impacto do General (onda de choque) | Giro da Roda (recupera vida) | **Extermínio Divino** |
 
 Todos têm combo leve de 3 golpes, chute médio, soco baixo, rasteira e ataques aéreos.
 Toji tem a *Restrição Celestial*: não usa energia amaldiçoada — suas técnicas não gastam energia, mas têm tempo de recarga.
+
+**Mahoraga ★ (premium)** é um dos personagens mais fortes: mais vida, golpes mais pesados, superarmadura nas técnicas e a **Adaptação** — a roda acima da cabeça gira quando ele apanha várias vezes do mesmo golpe, e esse golpe passa a causar menos dano nele (até −60%). Ele aparece na seleção com o selo **PREMIUM** e preço, mas como ainda não existe loja/pagamento, está liberado para todo mundo testar.
 
 ## Controles
 
@@ -83,6 +89,7 @@ js/input.js         teclado e gamepad
 js/effects.js       partículas e efeitos de impacto
 js/render.js        esqueleto procedural e desenho dos lutadores
 js/characters.js    personagens, poses e golpes
+js/characters2.js   Yuta, Mahito, Higuruma e Mahoraga (golpes, domínios e visuais)
 js/projectiles.js   técnicas à distância (Azul, Vermelho, Roxo, Fuga, cães, Nue...)
 js/supers.js        expansões de domínio, supers e cut-ins
 js/fighter.js       lógica do lutador (estados, combos, física)

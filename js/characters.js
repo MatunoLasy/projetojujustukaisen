@@ -295,7 +295,7 @@ defineChar({
   moves: {
     sp1: { name: 'Lança Invertida do Céu', startup: 9, active: 6, recovery: 18, cost: 0, cooldown: 40, power: 1.2,
       damage: 85, hitstun: 22, blockstun: 14, kb: 8, box: { x: 30, y: 95, w: 200, h: 34 },
-      weapon: 'spear', eff: 'fh', trail: '#e6eaf5',
+      weapon: 'spear', throwWeapon: true, eff: 'fh', trail: '#e6eaf5',
       windup: { fa1: 0.2, fa2: 1.9, torso: -0.05, ba1: 0.5, ba2: 1.6 }, strike: { fa1: 1.58, fa2: 0, torso: 0.4, ba1: -0.4, ba2: 0.9, fl1: 0.75, fl2: -0.9 },
       sfx: 'chain', hitFx: 'pierce',
       drawFx(ctx, f, fr) {
